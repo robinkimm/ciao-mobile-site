@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>블로그 글쓰기 도구 | 차오모바일</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { padding-bottom: 0; background: var(--bg-alt); }
+  .admin { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; }
+  .admin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .admin-top h1 { font-size: 24px; margin: 0; display: flex; align-items: center; gap: 10px; }
+  .admin-top h1 img { width: 36px; height: 36px; border-radius: 50%; }
+  .admin-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .admin-grid { grid-template-columns: 1fr; } }
+  .admin-grid > * { min-width: 0; }
+  .preview .article { overflow-x: auto; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .post-row { display: flex; gap: 8px; align-items: center; padding: 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+  .post-row:hover { background: var(--brand-soft); }
+  .post-row.on { border-color: var(--brand); background: var(--brand-soft); }
+  .post-row div { flex: 1; min-width: 0; }
+  .post-row b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .post-row small { color: var(--muted); font-size: 12px; }
+  .post-row .del { background: none; border: 0; color: #c0392b; cursor: pointer; font-size: 13px; padding: 4px; }
+  .post-list { max-height: 50vh; overflow-y: auto; margin-top: 12px; }
+  .cat-row { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  .cat-row input { margin: 0 0 6px; padding: 7px 9px; font-size: 14px; }
+  .cat-row .cat-tools { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+  .cat-row .cat-tools span { flex: 1; }
+  .cat-row button { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 13px; font-family: inherit; }
+  .cat-row button.del { color: #c0392b; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
+  input[type=text], input[type=date], textarea {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line);
+    font-size: 15px; font-family: inherit; margin-bottom: 14px; background: #fff;
+  }
+  textarea { min-height: 260px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.5; }
+  .paste-zone {
+    border: 2px dashed var(--brand); border-radius: 12px; padding: 18px; text-align: center; color: var(--brand-dark);
+    background: var(--brand-soft); margin-bottom: 14px; outline: none; cursor: text;
+  }
+  .paste-zone:focus { background: #E9E1FD; }
+  .hint { font-size: 13px; color: var(--muted); margin: -8px 0 14px; }
+  .warn { font-size: 14px; color: #8A4B00; background: #FFF3DC; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preview { margin-top: 24px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 20px; }
+  .status { font-size: 14px; color: var(--muted); }
+  .status.dirty { color: #c0392b; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="admin">
+  <div class="admin-top">
+    <h1><img src="img/logo-icon-128.png" alt="">블로그 글쓰기 도구</h1>
+    <div class="actions">
+      <span class="status" id="status"></span>
+      <button class="btn btn-primary btn-sm" id="saveFile">posts.js 파일로 저장</button>
+      <a class="btn btn-ghost btn-sm" href="blog.html" target="_blank">블로그 보기</a>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <aside class="panel">
+      <button class="btn btn-primary btn-sm" id="newPost" style="width:100%">+ 새 글 쓰기</button>
+      <div class="post-list" id="postList"></div>
+
+      <h3 style="margin:24px 0 4px;font-size:18px">주제 관리</h3>
+      <p class="hint" style="margin:0 0 12px">순서대로 블로그 탭에 나옵니다. 이름을 바꾸면 그 주제의 글도 함께 바뀝니다.</p>
+      <div id="catList"></div>
+      <input type="text" id="newCatName" placeholder="새 주제 이름" style="margin:8px 0 6px">
+      <input type="text" id="newCatDesc" placeholder="한 줄 설명 (선택)" style="margin-bottom:8px">
+      <button class="btn btn-ghost btn-sm" id="addCat" style="width:100%">+ 주제 추가</button>
+    </aside>
+
+    <main>
+      <div class="panel">
+        <label class="field" for="fTitle">제목</label>
+        <input type="text" id="fTitle" placeholder="글 제목">
+
+        <div class="row2">
+          <div>
+            <label class="field" for="fCat">주제</label>
+            <select id="fCat"></select>
+          </div>
+          <div>
+            <label class="field" for="fDate">날짜</label>
+            <input type="date" id="fDate">
+          </div>
+        </div>
+
+        <label class="field" for="fSummary">요약 (목록 카드에 나오는 2줄)</label>
+        <input type="text" id="fSummary" placeholder="비워 두면 본문 앞부분으로 자동으로 채웁니다">
+
+        <label class="field" for="fThumb">대표 이미지 (선택)</label>
+        <input type="text" id="fThumb" placeholder="예: blog-img/2026/12/miss-payment.webp">
+        <p class="hint">이미지 파일을 사이트 폴더의 <b>blog-img</b> 폴더에 넣고 경로를 적으세요. 비워 두면 주제 이름이 들어간 카드가 나옵니다.</p>
+
+        <label class="field">본문</label>
+        <div class="paste-zone" id="pasteZone" contenteditable="true" spellcheck="false">
+          여기를 누르고 <b>Ctrl+V</b> — 글 HTML 파일을 브라우저로 열어 전체 복사(Ctrl+A, Ctrl+C)한 내용을 서식 그대로 붙여 넣습니다
+        </div>
+        <textarea id="fBody" placeholder="또는 HTML 코드를 직접 붙여 넣으세요"></textarea>
+        <div class="warn" id="bodyWarn" hidden></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="savePost">목록에 저장</button>
+          <button class="btn btn-ghost" id="stripTitle">본문 맨 위 제목 지우기</button>
+        </div>
+        <p class="hint" style="margin-top:12px">'목록에 저장'은 이 브라우저에 임시 보관합니다. 사이트에 반영하려면 위의 <b>posts.js 파일로 저장</b>을 눌러 <b>ciao-mobile-site/js/posts.js</b>에 덮어쓰세요.</p>
+      </div>
+
+      <div class="preview">
+        <p class="status" style="margin-bottom:16px">미리보기</p>
+        <article class="article" id="preview"></article>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/posts.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const KEY = "ciao-admin-posts";
+  let posts = JSON.parse(JSON.stringify(POSTS));
+  let cats = JSON.parse(JSON.stringify(BLOG_CATEGORIES));
+  let editingId = null, dirty = false, fileHandle = null;
+
+  // 이 브라우저에 저장했지만 파일로는 아직 안 내보낸 작업이 있으면 되살리기
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && saved.posts && JSON.stringify(saved) !== JSON.stringify({ posts, cats }) &&
+        confirm("파일로 저장하지 않은 작업이 남아 있습니다. 이어서 할까요?\n(취소하면 posts.js의 내용으로 시작합니다)")) {
+      posts = saved.posts; cats = saved.cats || cats; dirty = true;
+    }
+  } catch (e) {}
+
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const textOf = (html) => { const d = document.createElement("div"); d.innerHTML = html.replace(/<[^>]+>/g, " "); return d.textContent.replace(/\s+/g, " ").trim(); };
+  const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); };
+  const sorted = () => posts.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  function setDirty(v) {
+    dirty = v;
+    $("status").textContent = v ? "● 파일로 저장 안 됨" : "저장됨";
+    $("status").classList.toggle("dirty", v);
+    try { v ? localStorage.setItem(KEY, JSON.stringify({ posts, cats })) : localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  // 주제 드롭다운 (목록에 없는 주제를 쓴 글이 있으면 그것도 보여 줌)
+  function fillCats(extra) {
+    const keep = $("fCat").value;
+    const names = cats.map((c) => c.name);
+    posts.forEach((p) => { if (!names.includes(p.category)) names.push(p.category); });
+    if (extra && !names.includes(extra)) names.push(extra);
+    $("fCat").innerHTML = names.map((n) => `<option>${esc(n)}</option>`).join("");
+    if (names.includes(keep)) $("fCat").value = keep;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // 주제 관리: 이름·설명 고치기, 순서 바꾸기, 추가, 삭제(글이 있으면 막음)
+  function renderCats() {
+    $("catList").innerHTML = cats.map((c, i) => {
+      const n = posts.filter((p) => p.category === c.name).length;
+      return `<div class="cat-row" data-i="${i}">
+        <input type="text" data-f="name" value="${esc(c.name)}" aria-label="주제 이름">
+        <input type="text" data-f="desc" value="${esc(c.desc || "")}" placeholder="한 줄 설명" aria-label="주제 설명">
+        <div class="cat-tools"><span>글 ${n}개</span>
+          <button data-a="up" ${i === 0 ? "disabled" : ""} title="위로">↑</button>
+          <button data-a="down" ${i === cats.length - 1 ? "disabled" : ""} title="아래로">↓</button>
+          <button data-a="del" class="del">삭제</button></div></div>`;
+    }).join("");
+  }
+  function catsChanged() { setDirty(true); renderCats(); fillCats(); renderList(); preview(); }
+
+  $("catList").addEventListener("change", (e) => {
+    const row = e.target.closest(".cat-row"); if (!row || !e.target.dataset.f) return;
+    const c = cats[row.dataset.i], v = e.target.value.trim();
+    if (e.target.dataset.f === "desc") { c.desc = v; return catsChanged(); }
+    if (!v) { toast("주제 이름을 비울 수 없습니다"); return renderCats(); }
+    if (v !== c.name && cats.some((x) => x.name === v)) { toast("같은 이름의 주제가 이미 있습니다"); return renderCats(); }
+    posts.forEach((p) => { if (p.category === c.name) p.category = v; });
+    c.name = v; catsChanged(); toast("주제 이름을 바꿨습니다");
+  });
+  $("catList").addEventListener("click", (e) => {
+    const a = e.target.dataset.a, row = e.target.closest(".cat-row"); if (!a || !row) return;
+    const i = Number(row.dataset.i), c = cats[i];
+    if (a === "up" || a === "down") {
+      const j = a === "up" ? i - 1 : i + 1;
+      [cats[i], cats[j]] = [cats[j], cats[i]]; return catsChanged();
+    }
+    const n = posts.filter((p) => p.category === c.name).length;
+    if (n) return toast(`'${c.name}' 주제에 글이 ${n}개 있어 지울 수 없습니다. 글의 주제를 먼저 바꿔 주세요`);
+    if (cats.length === 1) return toast("주제는 하나 이상 있어야 합니다");
+    if (confirm(`'${c.name}' 주제를 지울까요?`)) { cats.splice(i, 1); catsChanged(); }
+  });
+  $("addCat").addEventListener("click", () => {
+    const name = $("newCatName").value.trim();
+    if (!name) return toast("새 주제 이름을 입력하세요");
+    if (cats.some((c) => c.name === name)) return toast("같은 이름의 주제가 이미 있습니다");
+    cats.push({ name, desc: $("newCatDesc").value.trim() });
+    $("newCatName").value = $("newCatDesc").value = "";
+    catsChanged(); toast(`'${name}' 주제를 추가했습니다`);
+  });
+
+  function renderList() {
+    sorted();
+    $("postList").innerHTML = posts.length ? posts.map((p) => `
+      <div class="post-row${p.id === editingId ? " on" : ""}" data-id="${p.id}">
+        <div><b>${p.title || "(제목 없음)"}</b><small>${p.date} · ${p.category}</small></div>
+        <button class="del" data-del="${p.id}" title="삭제">삭제</button>
+      </div>`).join("") : `<p class="empty">아직 글이 없습니다.</p>`;
+  }
+
+  function load(p) {
+    editingId = p ? p.id : null;
+    fillCats(p && p.category);
+    $("fTitle").value = p ? p.title : "";
+    $("fCat").value = p ? p.category : cats[0].name;
+    $("fDate").value = p ? p.date : today();
+    $("fSummary").value = p ? p.summary : "";
+    $("fThumb").value = p ? p.thumb : "";
+    $("fBody").value = p ? p.body : "";
+    renderList(); preview();
+  }
+
+  function preview() {
+    const body = $("fBody").value;
+    $("preview").innerHTML = `
+      <div class="post-meta"><span class="tag">${$("fCat").value}</span><span>${($("fDate").value || "").replace(/-/g, ".")}</span></div>
+      <h1>${$("fTitle").value || "제목"}</h1>
+      ${$("fThumb").value ? `<img src="${$("fThumb").value}" alt="" style="border-radius:16px;margin:20px 0">` : ""}
+      ${body || '<p class="empty">본문을 붙여 넣으면 여기에 보입니다.</p>'}`;
+    const kb = Math.round(new Blob([body]).size / 1024);
+    const msgs = [];
+    if (/src=["']data:image/i.test(body)) msgs.push(`본문 안에 그림이 통째로 들어 있습니다(${kb}KB). 글이 많아지면 사이트가 느려지니, 그림은 blog-img 폴더에 파일로 넣고 경로로 바꾸는 것이 좋습니다.`);
+    else if (kb > 300) msgs.push(`본문이 ${kb}KB로 큽니다.`);
+    if (/<script/i.test(body)) msgs.push("본문에 &lt;script&gt;가 있습니다. 저장할 때 지웁니다.");
+    $("bodyWarn").hidden = !msgs.length; $("bodyWarn").innerHTML = msgs.join("<br>");
+  }
+
+  // 붙여넣기: 완전한 HTML 문서면 <body> 안쪽만, 스크립트·스타일 태그 제거
+  function cleanHtml(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("script, style, meta, link, title").forEach((n) => n.remove());
+    return doc.body.innerHTML.replace(/<!--[\s\S]*?-->/g, "").trim();
+  }
+  $("pasteZone").addEventListener("paste", (e) => {
+    e.preventDefault();
+    const html = e.clipboardData.getData("text/html");
+    const text = e.clipboardData.getData("text/plain");
+    const body = html ? cleanHtml(html) : text.split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("\n");
+    $("fBody").value = body;
+    if (!$("fTitle").value) {   // 본문 맨 위 제목을 제목 칸으로
+      const h = new DOMParser().parseFromString(body, "text/html").body.querySelector("h1, h2");
+      if (h) $("fTitle").value = h.textContent.trim();
+    }
+    preview(); toast("본문을 붙여 넣었습니다");
+    $("pasteZone").blur();
+  });
+  $("pasteZone").addEventListener("keydown", (e) => { if (!(e.ctrlKey || e.metaKey)) e.preventDefault(); });
+
+  $("stripTitle").addEventListener("click", () => {
+    const doc = new DOMParser().parseFromString($("fBody").value, "text/html");
+    const first = [...doc.body.querySelectorAll("h1, h2, h3, p")].find((n) => n.textContent.trim());
+    if (first && first.textContent.trim() === $("fTitle").value.trim()) {
+      first.remove(); $("fBody").value = doc.body.innerHTML.trim(); preview(); toast("본문 맨 위 제목을 지웠습니다");
+    } else toast("본문 맨 위에 제목과 같은 줄이 없습니다");
+  });
+
+  ["fTitle", "fCat", "fDate", "fThumb", "fBody"].forEach((id) => $(id).addEventListener("input", preview));
+  $("fCat").addEventListener("change", preview);
+
+  $("savePost").addEventListener("click", () => {
+    const title = $("fTitle").value.trim();
+    const body = cleanHtml($("fBody").value);
+    if (!title) return toast("제목을 입력하세요");
+    if (!body) return toast("본문을 넣어 주세요");
+    const summary = $("fSummary").value.trim() || textOf(body).replace(title, "").trim().slice(0, 90) + "…";
+    const data = { date: $("fDate").value || today(), category: $("fCat").value, title, summary, thumb: $("fThumb").value.trim(), body };
+    if (editingId == null) {
+      editingId = posts.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+      posts.push({ id: editingId, ...data });
+    } else Object.assign(posts.find((p) => p.id === editingId), data);
+    $("fSummary").value = summary; $("fBody").value = body;
+    setDirty(true); renderList(); toast("목록에 저장했습니다. 끝나면 'posts.js 파일로 저장'을 누르세요");
+  });
+
+  $("newPost").addEventListener("click", () => load(null));
+  $("postList").addEventListener("click", (e) => {
+    const del = e.target.dataset.del;
+    if (del) {
+      const p = posts.find((x) => x.id === Number(del));
+      if (confirm(`"${p.title}" 글을 지울까요?\n(posts.js로 저장해야 사이트에서도 사라집니다)`)) {
+        posts = posts.filter((x) => x !== p); if (editingId === p.id) load(null); setDirty(true); renderList();
+      }
+      return;
+    }
+    const row = e.target.closest(".post-row"); if (row) load(posts.find((p) => p.id === Number(row.dataset.id)));
+  });
+
+  // posts.js 파일 만들기 → 저장 (크롬·엣지는 같은 파일에 바로 덮어쓰기, 그 외는 다운로드)
+  function fileText() {
+    return "/* 차오모바일 블로그 데이터 — 글쓰기 도구(admin.html)가 이 파일을 통째로 새로 저장합니다.\n" +
+      "   BLOG_CATEGORIES: 블로그 주제(탭 순서대로). POSTS: 글 목록.\n" +
+      "   직접 고쳐도 되지만 JSON 형식(따옴표·쉼표)을 지켜 주세요. */\n" +
+      "window.BLOG_CATEGORIES = " + JSON.stringify(cats, null, 2) + ";\n\n" +
+      "window.POSTS = " + JSON.stringify(sorted(), null, 2) + ";\n";
+  }
+  $("saveFile").addEventListener("click", async () => {
+    const text = fileText();
+    if (window.showSaveFilePicker) {
+      try {
+        if (!fileHandle) fileHandle = await showSaveFilePicker({ suggestedName: "posts.js", types: [{ description: "JavaScript", accept: { "text/javascript": [".js"] } }] });
+        const w = await fileHandle.createWritable(); await w.write(text); await w.close();
+        setDirty(false); toast("posts.js에 저장했습니다. 블로그를 새로고침하면 보입니다"); return;
+      } catch (e) { if (e.name === "AbortError") return; fileHandle = null; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+    a.download = "posts.js"; a.click(); URL.revokeObjectURL(a.href);
+    setDirty(false); toast("posts.js를 내려받았습니다. ciao-mobile-site/js 폴더에 덮어쓰세요");
+  });
+  window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  setDirty(dirty);
+  renderCats();
+  load(null);
+</script>
+</body>
+</html>

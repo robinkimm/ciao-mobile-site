@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>번호이동 사전동의 ARS 번호 | 차오모바일</title>
+<meta name="description" content="SKT·KT·LG U+와 알뜰폰별 번호이동 사전동의 ARS 번호, 동의 순서, 번호이동이 막혔을 때 해결 방법.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:image" content="img/mascot-original.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>번호이동 사전동의 ARS</h1>
+    <p>동의 문자가 오지 않을 때 지금 쓰는 통신사 번호로 전화해 동의하세요.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:820px">
+    <h2>지금 쓰는 통신사별 ARS 번호</h2>
+    <div class="table-wrap" style="margin:12px 0">
+      <table>
+        <thead><tr><th>지금 쓰는 통신사</th><th>사전동의 ARS</th></tr></thead>
+        <tbody id="arsRows"></tbody>
+      </table>
+    </div>
+    <div class="notice" style="margin-bottom:40px">
+      · 대부분의 알뜰폰은 쓰는 망(SKT·KT·LG U+)의 번호로 걸면 됩니다.<br>
+      · 사전동의 ARS는 통신사 고객센터 번호와 다릅니다.<br>
+      · 2026년 10월 기준 번호입니다. 연결되지 않으면 카톡으로 알려 주세요.
+    </div>
+
+    <h2>사전동의 순서</h2>
+    <ol class="steps" style="margin:16px 0 40px">
+      <li><b>신청서에서 번호이동 고르기</b><span>지금 쓰는 통신사도 함께 고릅니다. 기존 회선은 해지하지 마세요.</span></li>
+      <li><b>동의 문자 링크로 동의</b><span>지금 통신사에서 오는 사전동의 문자의 링크를 눌러 동의합니다.</span></li>
+      <li><b>문자가 없으면 ARS로 동의</b><span>신청 후 10분 정도 기다려도 문자가 없으면 위 번호로 전화해 동의합니다.</span></li>
+      <li><b>개통 완료</b><span>동의가 끝나면 개통이 이어지고, 기존 통신사 회선은 자동으로 해지됩니다.</span></li>
+    </ol>
+
+    <h2>번호이동이 안 될 때</h2>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card"><h3>미납·직권해지 상태</h3><p>번호를 옮길 수 없습니다. 선불은 새 번호로 바로 개통됩니다.</p></div>
+      <div class="card"><h3>지금 통신사 3개월 미만</h3><p>번호이동관리센터(KTOA, <a href="tel:1588-0413" style="color:var(--brand)">1588-0413</a>)에 제한 해제를 요청하거나 새 번호로 개통합니다.</p></div>
+      <div class="card"><h3>명의 정보가 다를 때</h3><p>이름·생년월일·납부 정보가 기존 통신사와 같아야 합니다.</p></div>
+      <div class="card"><h3>통신사를 모를 때</h3><p>지금 통신사 고객센터에 확인하거나 카톡으로 문의해 주세요.</p></div>
+    </div>
+    <p style="margin-top:28px"><a class="btn btn-kakao" data-href="kakao">카톡 상담</a> <a class="btn btn-ghost" href="trouble.html">개통 오류 해결</a></p>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/site.js"></script>
+<script>
+  const ars = [
+    ["SKT (SK텔레콤)", "1566-1509"],
+    ["SKT망 알뜰폰 (SK 세븐모바일 등)", "1599-0133"],
+    ["KT · KT망 알뜰폰 (앤텔레콤 KT망 포함)", "1588-2935"],
+    ["LG U+ · LG U+망 알뜰폰 (앤텔레콤 LG망 포함)", "1544-3553"],
+    ["헬로모바일 (KT망)", "070-7336-7766"],
+    ["스노우맨 (KT망)", "1688-9345"],
+    ["KCT (SKT망)", "1877-9120"]
+  ];
+  document.getElementById("arsRows").innerHTML = ars.map(([n, t]) =>
+    `<tr><td>${n}</td><td class="price"><a href="tel:${t}">${t}</a></td></tr>`).join("");
+</script>
+</body>
+</html>

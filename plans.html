@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선불폰 요금제 전체 보기 | 차오모바일</title>
+<meta name="description" content="KT·LG 선불폰 요금제를 인증용, 통화, 데이터, 5G, eSIM으로 나눠 정리했습니다.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:image" content="img/mascot-original.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>전체 요금제</h1>
+    <p>KT망 <span id="ktCount"></span>개 · LG U+망 <span id="lgCount"></span>개. 선불 요금은 매달 미리 충전하는 방식입니다.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filter" id="netFilter">
+      <button class="on" data-net="all">전체 망</button>
+      <button data-net="KT">KT망</button>
+      <button data-net="LG">LG U+망</button>
+    </div>
+    <div class="filter" id="filter"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>요금제</th><th>망</th><th>데이터</th><th>음성</th><th>문자</th><th>월 요금</th></tr></thead>
+        <tbody id="planRows"></tbody>
+      </table>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:14px">
+      요금은 부가세 포함 · 음성 '기본제공'은 국내 음성 무제한(괄호 안은 영상·부가통화 제공량) · 약정 요금제는 1년치 일시결제
+    </p>
+    <p style="text-align:center;margin-top:28px">
+      <a class="btn btn-primary" data-href="openUrl">이 요금제로 개통하기</a>
+      <a class="btn btn-kakao" data-href="kakao">요금제 상담</a>
+    </p>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/site.js"></script>
+<script>
+  const rows = document.getElementById("planRows"), typeEl = document.getElementById("filter");
+  document.getElementById("ktCount").textContent = PLANS.filter((p) => p.net === "KT").length;
+  document.getElementById("lgCount").textContent = PLANS.filter((p) => p.net === "LG").length;
+  const q = new URLSearchParams(location.search).get("type");
+  let net = "all", type = PLAN_TYPES[q] ? q : "all";
+  typeEl.innerHTML = `<button data-type="all">전체 용도</button>` +
+    Object.entries(PLAN_TYPES).map(([k, t]) => `<button data-type="${k}">${t.label}</button>`).join("");
+
+  function render() {
+    typeEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.type === type));
+    const list = PLANS.filter((p) => (net === "all" || p.net === net) && (type === "all" || PLAN_TYPES[type].test(p)));
+    rows.innerHTML = list.length ? list.map((p) => `<tr>
+      <td><b>${p.name}</b>${p.badge ? ` <span class="tag" style="background:var(--accent);color:#5a4500">${p.badge}</span>` : ""}
+        ${p.note ? `<br><small style="color:var(--muted)">${p.note}</small>` : ""}</td>
+      <td>${p.net === "LG" ? "LG U+" : "KT"}</td><td>${p.data}</td><td>${p.voice}</td><td>${p.sms}</td>
+      <td class="price">${won(p.price)}</td></tr>`).join("")
+      : `<tr><td colspan="6">조건에 맞는 요금제가 없습니다. 카톡으로 물어보세요.</td></tr>`;
+  }
+  typeEl.addEventListener("click", (e) => { if (e.target.dataset.type) { type = e.target.dataset.type; render(); } });
+  document.getElementById("netFilter").addEventListener("click", (e) => {
+    if (!e.target.dataset.net) return;
+    net = e.target.dataset.net;
+    document.querySelectorAll("#netFilter button").forEach((b) => b.classList.toggle("on", b === e.target));
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

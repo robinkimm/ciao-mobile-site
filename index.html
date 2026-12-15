@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차오모바일 | 선불폰·선불유심 셀프개통</title>
+<meta name="description" content="미납·정지 상황에서도 개통 가능한 망을 안내하는 차오모바일. KT·LG 선불폰 셀프개통, 네이버 인증서 개통, eSIM, 요금제 안내와 카톡 상담.">
+<meta property="og:title" content="차오모바일 | 선불폰·선불유심 셀프개통">
+<meta property="og:description" content="KT·LG 선불폰 셀프개통부터 카톡 상담까지 한 번에.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:image" content="img/mascot-original.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="hero" id="start">
+  <div class="container">
+    <h1>선불폰 개통,<br><em>오늘 바로</em> 끝내세요</h1>
+    <p>KT·LG 선불유심을 집에서 셀프개통하고, 막히는 부분은 카톡으로 바로 물어보세요.</p>
+    <div class="hero-actions">
+      <a class="btn btn-kakao" data-href="kakao">카톡으로 상담하기</a>
+      <a class="btn btn-ghost" href="#open">셀프개통 시작</a>
+    </div>
+    <div class="hero-badges">
+      <span>미납·정지 상담</span><span>네이버 인증서 개통</span><span>eSIM 개통</span><span>외국인 방문개통</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="open">
+  <div class="container">
+    <h2 class="section-title">개통은 두 가지 방법이 있어요</h2>
+    <p class="section-sub">쓰는 인증서에 따라 경로가 다릅니다. 내 인증서를 먼저 확인하세요.</p>
+    <div class="grid grid-2">
+      <div class="card highlight">
+        <div class="icon">⚡</div>
+        <span class="tag">웹에서 바로</span>
+        <h3 style="margin-top:10px">셀프개통</h3>
+        <p>카카오·토스·PASS·KB국민·신한 인증서가 있다면 개통 사이트에서 바로 진행합니다.</p>
+        <a class="btn btn-primary" data-href="openUrl">KT·LG 셀프개통 하기</a>
+      </div>
+      <div class="card">
+        <div class="icon">📱</div>
+        <span class="tag">네이버 인증서</span>
+        <h3 style="margin-top:10px">앤텔레콤 멤버십 앱 개통</h3>
+        <p>네이버 인증서는 앱에서만 됩니다. 태블릿 소유자 회원번호를 넣고 카톡으로 승인 요청하세요.</p>
+        <div class="info-box" style="margin-bottom:16px"><small>태블릿 소유자 회원번호</small><strong data-ciao="tabletNo"></strong></div>
+        <a class="btn btn-ghost" href="selfopen.html#naver">앱 개통 순서 보기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="finder">
+  <div class="container tool">
+    <h2 class="section-title">어떻게 쓰실 건가요?</h2>
+    <p class="section-sub">용도를 누르면 맞는 요금제를 보여 드립니다.</p>
+    <div class="choice-group" id="useGroup"></div>
+    <div class="result" id="finderResult"></div>
+  </div>
+</section>
+
+<section class="section" id="calc">
+  <div class="container tool">
+    <h2 class="section-title">첫 달 비용 계산</h2>
+    <p class="section-sub">유심 구매처와 요금제를 고르면 처음 내는 금액을 계산합니다.</p>
+    <div class="card">
+      <label class="field" for="calcUsim">유심 구매처</label>
+      <select id="calcUsim">
+        <option value="store">편의점 유심</option>
+        <option value="branch">지점 방문 구매</option>
+        <option value="esim">eSIM (유심 없이)</option>
+      </select>
+      <label class="field" for="calcPlan">요금제</label>
+      <select id="calcPlan"></select>
+      <div class="calc-row"><span>유심비</span><span id="cUsim"></span></div>
+      <div class="calc-row"><span>첫 달 요금 (선납)</span><span id="cPlan"></span></div>
+      <div class="calc-total"><span>합계</span><span id="cTotal"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="visit">
+  <div class="container">
+    <h2 class="section-title">이런 분은 방문개통으로 안내해 드려요</h2>
+    <div class="grid grid-3" style="margin-top:28px">
+      <div class="card"><div class="icon">🌏</div><h3>외국인</h3><p>온라인 셀프개통이 안 됩니다. 여권을 가지고 센터에 방문해 개통합니다.</p></div>
+      <div class="card"><div class="icon">➕</div><h3>추가 회선</h3><p>이미 앤텔레콤 회선이 있다면 방문개통 예약으로 진행합니다.</p></div>
+      <div class="card"><div class="icon">❓</div><h3>인증이 막힐 때</h3><p>본인인증이 계속 안 되면 카톡으로 상황을 알려 주세요. 가능한 방법을 찾아 드립니다.</p></div>
+    </div>
+    <p style="text-align:center;margin-top:28px"><a class="btn btn-kakao" data-href="kakao">카톡으로 방문 예약</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">차오모바일 블로그</h2>
+    <p class="section-sub">개통 전에 궁금한 내용을 정리해 두었습니다.</p>
+    <div class="grid grid-4" id="latestPosts"></div>
+    <p style="text-align:center;margin-top:28px"><a class="btn btn-ghost" href="blog.html">글 전체 보기</a></p>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <h2>개통 전에 궁금한 게 있으신가요?</h2>
+    <p>상담 <span data-ciao="phone"></span> · 카톡은 언제든 남겨 주세요</p>
+    <a class="btn btn-kakao" data-href="kakao">카톡 상담</a>
+    <a class="btn btn-ghost" data-href="tel" style="margin-left:6px">전화하기</a>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/posts.js"></script>
+<script src="js/site.js"></script>
+<script>
+  // 요금제 찾기
+  const res = document.getElementById("finderResult"), group = document.getElementById("useGroup");
+  group.innerHTML = Object.entries(PLAN_TYPES).filter(([k]) => k !== "yearly")
+    .map(([k, t]) => `<button class="choice" data-type="${k}">${t.label}</button>`).join("");
+  group.addEventListener("click", (e) => {
+    const b = e.target.closest(".choice"); if (!b) return;
+    group.querySelectorAll(".choice").forEach((x) => x.classList.toggle("on", x === b));
+    const all = PLANS.filter((p) => p.group !== "약정" && PLAN_TYPES[b.dataset.type].test(p)).sort((a, c) => a.price - c.price);
+    const list = all.slice(0, 4);
+    res.innerHTML = `<div class="grid grid-2">${list.map((p) => `
+        <div class="card"><span class="tag">${p.net}망</span>${p.badge ? ` <span class="tag" style="background:var(--accent);color:#5a4500">${p.badge}</span>` : ""}
+          <h3 style="margin-top:10px">${p.name}</h3>
+          <p>데이터 ${p.data}<br>음성 ${p.voice} · 문자 ${p.sms}${p.note ? "<br>" + p.note : ""}</p>
+          <strong style="font-size:22px;color:var(--brand)">월 ${won(p.price)}</strong></div>`).join("")}</div>
+      <p style="text-align:center;margin-top:20px"><a class="btn btn-ghost" href="plans.html?type=${b.dataset.type}">이 용도 요금제 ${all.length}개 모두 보기</a></p>`;
+  });
+
+  // 첫 달 비용 계산
+  const sel = document.getElementById("calcPlan"), usim = document.getElementById("calcUsim");
+  const opt = (p) => `<option value="${PLANS.indexOf(p)}">${p.name} · 월 ${won(p.price)}</option>`;
+  sel.innerHTML = [["KT", "KT망"], ["LG", "LG U+망"]].map(([n, l]) =>
+    `<optgroup label="${l}">${PLANS.filter((p) => p.net === n && p.group !== "약정").map(opt).join("")}</optgroup>`).join("");
+  function calc() {
+    const u = USIM[usim.value], p = PLANS[sel.value].price;
+    document.getElementById("cUsim").textContent = u == null ? "미정 (카톡 문의)" : won(u);
+    document.getElementById("cPlan").textContent = won(p);
+    document.getElementById("cTotal").textContent = u == null ? won(p) + " + 발급비" : won(u + p);
+  }
+  usim.onchange = sel.onchange = calc; calc();
+
+  document.getElementById("latestPosts").innerHTML = POSTS.slice(0, 4).map(postCard).join("");
+</script>
+</body>
+</html>

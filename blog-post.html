@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차오모바일 블로그</title>
+<meta name="description" content="차오모바일 선불폰 개통 정보">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:image" content="img/mascot-original.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="section">
+  <div class="container">
+    <article class="article" id="article"></article>
+    <div class="article" style="margin-top:56px">
+      <h2 style="border:0;padding:0">다른 글</h2>
+      <div class="grid grid-2" id="related"></div>
+    </div>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/posts.js"></script>
+<script src="js/site.js"></script>
+<script>
+  const id = Number(new URLSearchParams(location.search).get("id"));
+  const post = POSTS.find((p) => p.id === id);
+  const el = document.getElementById("article");
+
+  if (!post) {
+    el.innerHTML = `<p class="empty">글을 찾을 수 없습니다.</p><p style="text-align:center"><a class="btn btn-ghost" href="blog.html">블로그로 돌아가기</a></p>`;
+  } else {
+    document.title = post.title + " | 차오모바일";
+    document.querySelector('meta[name="description"]').content = post.summary;
+    el.innerHTML = `
+      <div class="post-meta"><a class="tag" href="blog.html?cat=${encodeURIComponent(post.category)}">${post.category}</a>
+        <span>${post.date.replace(/-/g, ".")}</span></div>
+      <h1>${post.title}</h1>
+      ${post.thumb ? `<img src="${post.thumb}" alt="${post.title}" style="border-radius:16px;margin:20px 0">` : ""}
+      ${post.body}
+      <div class="article-cta card">
+        <h3>개통 전에 궁금한 게 있으신가요?</h3>
+        <p>상담 ${CIAO.phone} · 태블릿 회원번호 ${CIAO.tabletNo}</p>
+        <a class="btn btn-primary" href="${CIAO.openUrl}" target="_blank" rel="noopener">셀프개통 하기</a>
+        <a class="btn btn-kakao" href="${CIAO.kakao}" target="_blank" rel="noopener">카톡 상담</a>
+      </div>`;
+  }
+  // 같은 주제 글을 먼저, 모자라면 최신 글로 채움
+  const others = POSTS.filter((p) => p.id !== id).sort((a, b) => b.date.localeCompare(a.date));
+  const related = [...others.filter((p) => post && p.category === post.category), ...others.filter((p) => !post || p.category !== post.category)];
+  document.getElementById("related").innerHTML = related.slice(0, 4).map(postCard).join("");
+</script>
+</body>
+</html>

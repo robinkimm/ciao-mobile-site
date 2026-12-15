@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차오모바일 블로그 | 선불폰 개통 정보</title>
+<meta name="description" content="선불폰·선불유심 개통 방법, 미납·정지 상황별 개통, 요금제, eSIM, 번호이동 글을 주제별로 모았습니다.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:image" content="img/mascot-original.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>차오모바일 블로그</h1>
+    <p>개통 전에 알아 두면 좋은 내용을 주제별로 정리합니다.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <input type="search" id="search" class="search" placeholder="글 제목·내용 검색 (예: 미납, eSIM, 번호이동)" aria-label="블로그 검색" style="max-width:640px;display:block;margin:0 auto 16px">
+    <div class="filter" id="cats"></div>
+    <p class="section-sub" id="catDesc" style="margin-bottom:24px"></p>
+    <div class="grid grid-3" id="list"></div>
+    <p class="empty" id="empty" hidden>등록된 글이 없습니다.</p>
+    <p style="text-align:center;margin-top:28px"><button class="btn btn-ghost" id="more" hidden>글 더 보기</button></p>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/posts.js"></script>
+<script src="js/site.js"></script>
+<script>
+  const PAGE = 12;
+  const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  // 목록에 없는 주제로 쓴 글도 탭에 나오게 합니다
+  const cats = [...BLOG_CATEGORIES];
+  posts.forEach((p) => { if (!cats.some((c) => c.name === p.category)) cats.push({ name: p.category, desc: "" }); });
+
+  const params = new URLSearchParams(location.search);
+  let cur = cats.some((c) => c.name === params.get("cat")) ? params.get("cat") : "전체";
+  let shown = PAGE;
+  const $ = (id) => document.getElementById(id);
+  const strip = (h) => h.replace(/<[^>]+>/g, " ");
+  const count = (name) => posts.filter((p) => p.category === name).length;
+
+  function render() {
+    $("cats").innerHTML = [{ name: "전체" }, ...cats].map((c) => {
+      const n = c.name === "전체" ? posts.length : count(c.name);
+      return `<button class="${c.name === cur ? "on" : ""}" data-cat="${c.name}">${c.name} <small>${n}</small></button>`;
+    }).join("");
+    const c = cats.find((x) => x.name === cur);
+    $("catDesc").textContent = c ? c.desc : "";
+
+    const q = $("search").value.trim().toLowerCase();
+    const list = posts.filter((p) => (cur === "전체" || p.category === cur) &&
+      (!q || (p.title + p.summary + strip(p.body)).toLowerCase().includes(q)));
+    $("list").innerHTML = list.slice(0, shown).map(postCard).join("");
+    $("empty").hidden = list.length > 0;
+    $("empty").textContent = q ? "검색 결과가 없습니다." : "이 주제에는 아직 글이 없습니다.";
+    $("more").hidden = list.length <= shown;
+  }
+
+  $("cats").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    cur = b.dataset.cat; shown = PAGE;
+    history.replaceState(null, "", cur === "전체" ? "blog.html" : "blog.html?cat=" + encodeURIComponent(cur));
+    render();
+  });
+  $("search").addEventListener("input", () => { shown = PAGE; render(); });
+  $("more").addEventListener("click", () => { shown += PAGE; render(); });
+  render();
+</script>
+</body>
+</html>
